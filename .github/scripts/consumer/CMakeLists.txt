@@ -2,16 +2,13 @@ cmake_minimum_required(VERSION 3.22)
 
 # Out-of-tree consumer of the installed package: find_package() only, no
 # add_subdirectory of the library. Driven by .github/scripts/check_build.py.
-project(myproject_consumer LANGUAGES CXX)
+project(cexpr_consumer LANGUAGES CXX)
 
-find_package(myproject REQUIRED CONFIG)
+find_package(cexpr REQUIRED CONFIG)
 
-# Import again with fmt lookup disabled to check reuse of existing targets.
-set(CMAKE_DISABLE_FIND_PACKAGE_fmt ON)
-find_package(myproject REQUIRED CONFIG)
 
 add_executable(consumer main.cpp)
-target_link_libraries(consumer PRIVATE myproject::myproject)
+target_link_libraries(consumer PRIVATE cexpr::cexpr)
 
 enable_testing()
 add_test(NAME consumer.smoke COMMAND consumer)
@@ -26,5 +23,5 @@ else()
     set(_runtime_path LD_LIBRARY_PATH)
 endif()
 set_tests_properties(consumer.smoke PROPERTIES
-    ENVIRONMENT_MODIFICATION "${_runtime_path}=path_list_prepend:$<TARGET_FILE_DIR:myproject::myproject>"
+    ENVIRONMENT_MODIFICATION "${_runtime_path}=path_list_prepend:$<TARGET_FILE_DIR:cexpr::cexpr>"
 )

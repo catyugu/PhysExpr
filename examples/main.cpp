@@ -1,11 +1,14 @@
-#include "myproject/core.hpp"
-#include <array>
+#include <cexpr/syntax.hpp>
 #include <iostream>
 
-int main()
+int main(int argc, char** argv)
 {
-    const std::array<myproject::Sample, 4> samples {{{0, 1}, {1, 3}, {2, 4}, {3, 7}}};
-    const auto fit = myproject::fit_line(samples);
-    std::cout << myproject::format_fit(fit) << '\n';
-    std::cout << "Prediction at x = 4: " << fit.predict(4) << '\n';
+    auto result = cexpr::parse(argc > 1 ? argv[1] : "400[W/(m*K)]*(1-0.003[1/K]*(T-300[K]))");
+    if (auto* error = std::get_if<cexpr::Diagnostic>(&result)) {
+        std::cerr << error->span.begin << ": " << error->message << '\n';
+        return 1;
+    }
+    const auto& tree = std::get<cexpr::Tree>(result);
+    for (const auto& node : tree.nodes)
+        std::cout << tree.text(node.span) << '\n';
 }

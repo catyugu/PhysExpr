@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 import re
 import shlex
 import subprocess
@@ -46,11 +45,8 @@ def build(args, directory):
     )
 
 
-def cpm_cache():
-    return os.environ.get("CPM_SOURCE_CACHE") or REPO / ".cache" / "cpm"
 
-
-def test(directory, config, prefix="myproject."):
+def test(directory, config, prefix="cexpr."):
     command = ("ctest", "--test-dir", directory, "-C", config)
     listing = json.loads(run(*command, "--show-only=json-v1", capture=True))
     if not any(entry["name"].startswith(prefix) for entry in listing["tests"]):
@@ -65,10 +61,9 @@ def build_library(args, root):
         REPO,
         directory,
         f"-DBUILD_SHARED_LIBS={'ON' if args.linkage == 'shared' else 'OFF'}",
-        f"-DCPM_SOURCE_CACHE={cpm_cache()}",
         f"-DCMAKE_INSTALL_PREFIX={root / 'install'}",
-        "-DMYPROJECT_BUILD_TESTS=ON",
-        "-DMYPROJECT_WERROR=ON",
+        "-DCEXPR_BUILD_TESTS=ON",
+        "-DCEXPR_WERROR=ON",
     )
     build(args, directory)
     test(directory, args.config)
@@ -82,12 +77,6 @@ def check_package(args, root, library):
     # Consume only this run's install; never search a stale prefix or source tree.
     consumer = root / "consumer"
     options = [f"-DCMAKE_PREFIX_PATH={prefix}"]
-    # Eigen is an implementation detail of this library: neither linkage may
-    # require the consumer to provide it.
-    options += ["-DCMAKE_DISABLE_FIND_PACKAGE_Eigen3=ON"]
-    if args.linkage == "shared":
-        # Shared exports must not require private implementation packages.
-        options += ["-DCMAKE_DISABLE_FIND_PACKAGE_fmt=ON"]
     configure(args, SCRIPTS / "consumer", consumer, *options)
     build(args, consumer)
     test(consumer, args.config, "consumer.")
@@ -101,9 +90,8 @@ def check_embedded(args, root, warning_flag):
         directory,
         warning_flag,
         f"-DBUILD_SHARED_LIBS={'ON' if args.linkage == 'shared' else 'OFF'}",
-        f"-DCPM_SOURCE_CACHE={cpm_cache()}",
-        "-DMYPROJECT_BUILD_TESTS=ON",
-        "-DMYPROJECT_WERROR=ON",
+        "-DCEXPR_BUILD_TESTS=ON",
+        "-DCEXPR_WERROR=ON",
     )
     build(args, directory)
     test(directory, args.config)

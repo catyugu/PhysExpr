@@ -1,26 +1,26 @@
-add_library(myproject_options INTERFACE)
+add_library(cexpr_options INTERFACE)
 
 if(MSVC OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-    set(_MYPROJECT_MSVC_FRONTEND 1)
-    set(_MYPROJECT_GNU_FRONTEND 0)
+    set(_CEXPR_MSVC_FRONTEND 1)
+    set(_CEXPR_GNU_FRONTEND 0)
 else()
-    set(_MYPROJECT_MSVC_FRONTEND 0)
-    set(_MYPROJECT_GNU_FRONTEND 1)
+    set(_CEXPR_MSVC_FRONTEND 0)
+    set(_CEXPR_GNU_FRONTEND 1)
 endif()
 
 # 这里只放"编译本仓库自己的代码需要的"选项：警告集、Werror、源码编码。
 # 不设 -O/-DNDEBUG/-g：优化级别与调试信息由 CMAKE_BUILD_TYPE 决定（CMake 默认 Release 就是
 # -O3 -DNDEBUG，本库若再追加 -O2 反而把父项目/默认的优化级别降下来），而构建类型属于构建的
 # 所有者。fmt、spdlog、googletest、abseil、nlohmann/json 同样不设这些。
-target_compile_options(myproject_options INTERFACE
+target_compile_options(cexpr_options INTERFACE
     # Valid for both C and C++ when using GCC/Clang command-line syntax.
-    $<${_MYPROJECT_GNU_FRONTEND}:-Wall>
-    $<${_MYPROJECT_GNU_FRONTEND}:-Wextra>
-    $<${_MYPROJECT_GNU_FRONTEND}:-Wpedantic>
+    $<${_CEXPR_GNU_FRONTEND}:-Wall>
+    $<${_CEXPR_GNU_FRONTEND}:-Wextra>
+    $<${_CEXPR_GNU_FRONTEND}:-Wpedantic>
 )
 
-target_compile_options(myproject_options INTERFACE
-    $<${_MYPROJECT_MSVC_FRONTEND}:
+target_compile_options(cexpr_options INTERFACE
+    $<${_CEXPR_MSVC_FRONTEND}:
     /W4
     /utf-8
     # These flags only have C++ semantics.
@@ -35,10 +35,10 @@ target_compile_options(myproject_options INTERFACE
     >
 )
 
-if(MYPROJECT_WERROR)
-    target_compile_options(myproject_options INTERFACE
-        $<${_MYPROJECT_GNU_FRONTEND}:-Werror>
-        $<${_MYPROJECT_MSVC_FRONTEND}:/WX>
+if(CEXPR_WERROR)
+    target_compile_options(cexpr_options INTERFACE
+        $<${_CEXPR_GNU_FRONTEND}:-Werror>
+        $<${_CEXPR_MSVC_FRONTEND}:/WX>
     )
 endif()
 
@@ -47,29 +47,29 @@ endif()
 if(PROJECT_IS_TOP_LEVEL)
     # -g3 -ggdb：给 gdb 完整的宏信息；-fno-omit-frame-pointer：让采样 profiler 能走栈
     # （-O0 下帧指针本来就保留，所以它只在优化构建里有意义）
-    target_compile_options(myproject_options INTERFACE
-        $<$<AND:${_MYPROJECT_GNU_FRONTEND},$<CONFIG:Debug>>:-g3>
-        $<$<AND:${_MYPROJECT_GNU_FRONTEND},$<CONFIG:Debug>>:-ggdb>
-        $<$<AND:${_MYPROJECT_GNU_FRONTEND},$<CONFIG:Release>>:-fno-omit-frame-pointer>
-        $<$<AND:${_MYPROJECT_GNU_FRONTEND},$<CONFIG:RelWithDebInfo>>:-fno-omit-frame-pointer>
+    target_compile_options(cexpr_options INTERFACE
+        $<$<AND:${_CEXPR_GNU_FRONTEND},$<CONFIG:Debug>>:-g3>
+        $<$<AND:${_CEXPR_GNU_FRONTEND},$<CONFIG:Debug>>:-ggdb>
+        $<$<AND:${_CEXPR_GNU_FRONTEND},$<CONFIG:Release>>:-fno-omit-frame-pointer>
+        $<$<AND:${_CEXPR_GNU_FRONTEND},$<CONFIG:RelWithDebInfo>>:-fno-omit-frame-pointer>
     )
 
     # -rdynamic 只对最终的可执行目标有意义（Linux 上让栈回溯带符号名），因此只作用于本仓库
     # 自己的测试/示例/工具。注意 $<PLATFORM_ID> 的匹配区分大小写：写 linux 恒为假
-    target_link_options(myproject_options INTERFACE
-        $<$<AND:$<PLATFORM_ID:Linux>,${_MYPROJECT_GNU_FRONTEND}>:-rdynamic>
+    target_link_options(cexpr_options INTERFACE
+        $<$<AND:$<PLATFORM_ID:Linux>,${_CEXPR_GNU_FRONTEND}>:-rdynamic>
     )
 endif()
 
-option(MYPROJECT_ENABLE_COVERAGE "Enable code coverage instrumentation" OFF)
-if(MYPROJECT_ENABLE_COVERAGE)
-    target_compile_options(myproject_options INTERFACE
-        $<$<AND:${_MYPROJECT_GNU_FRONTEND},$<CONFIG:Debug>>:--coverage>
+option(CEXPR_ENABLE_COVERAGE "Enable code coverage instrumentation" OFF)
+if(CEXPR_ENABLE_COVERAGE)
+    target_compile_options(cexpr_options INTERFACE
+        $<$<AND:${_CEXPR_GNU_FRONTEND},$<CONFIG:Debug>>:--coverage>
     )
-    target_link_options(myproject_options INTERFACE
-        $<$<AND:${_MYPROJECT_GNU_FRONTEND},$<CONFIG:Debug>>:--coverage>
+    target_link_options(cexpr_options INTERFACE
+        $<$<AND:${_CEXPR_GNU_FRONTEND},$<CONFIG:Debug>>:--coverage>
     )
 endif()
 
-unset(_MYPROJECT_GNU_FRONTEND)
-unset(_MYPROJECT_MSVC_FRONTEND)
+unset(_CEXPR_GNU_FRONTEND)
+unset(_CEXPR_MSVC_FRONTEND)

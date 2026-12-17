@@ -2,28 +2,27 @@ cmake_minimum_required(VERSION 3.22)
 
 # 同一份源码经两条路径被引入时（两个子项目各自 add_subdirectory 本仓库），目标会被重复定义；
 # 已在构建树里就退出，让后一处复用已有目标。
-if(TARGET myproject::myproject)
+if(TARGET cexpr::cexpr)
     return()
 endif()
 
-# 默认项目名称，会被 Python 脚本替换。C 是有意保留的：模板同样适用于含 C 源码的项目
-project(MyProject LANGUAGES CXX C)
+project(CExpr LANGUAGES CXX)
 
 # 版本放在项目作用域变量里，不用 project(VERSION)：后者会把 CMAKE_PROJECT_VERSION{,_MAJOR,_MINOR,_PATCH,_TWEAK}
 # 写进 cache，父项目若自己不声明版本，就会在自己的作用域里读到本库的版本
-set(MYPROJECT_VERSION_MAJOR 0)
-set(MYPROJECT_VERSION_MINOR 1)
-set(MYPROJECT_VERSION_PATCH 0)
-set(MYPROJECT_VERSION "${MYPROJECT_VERSION_MAJOR}.${MYPROJECT_VERSION_MINOR}.${MYPROJECT_VERSION_PATCH}")
+set(CEXPR_VERSION_MAJOR 0)
+set(CEXPR_VERSION_MINOR 1)
+set(CEXPR_VERSION_PATCH 0)
+set(CEXPR_VERSION "${CEXPR_VERSION_MAJOR}.${CEXPR_VERSION_MINOR}.${CEXPR_VERSION_PATCH}")
 
 # Pre-1.0 minor releases may break ABI; after 1.0 the major is the ABI boundary.
 # Keep the ELF/Mach-O SONAME and find_package version policy consistent.
-if(MYPROJECT_VERSION_MAJOR EQUAL 0)
-    set(MYPROJECT_ABI_VERSION "${MYPROJECT_VERSION_MAJOR}.${MYPROJECT_VERSION_MINOR}")
-    set(MYPROJECT_VERSION_COMPATIBILITY SameMinorVersion)
+if(CEXPR_VERSION_MAJOR EQUAL 0)
+    set(CEXPR_ABI_VERSION "${CEXPR_VERSION_MAJOR}.${CEXPR_VERSION_MINOR}")
+    set(CEXPR_VERSION_COMPATIBILITY SameMinorVersion)
 else()
-    set(MYPROJECT_ABI_VERSION "${MYPROJECT_VERSION_MAJOR}")
-    set(MYPROJECT_VERSION_COMPATIBILITY SameMajorVersion)
+    set(CEXPR_ABI_VERSION "${CEXPR_VERSION_MAJOR}")
+    set(CEXPR_VERSION_COMPATIBILITY SameMajorVersion)
 endif()
 
 # An intentionally explicit C++20 baseline for this project template.
@@ -51,30 +50,29 @@ if(PROJECT_IS_TOP_LEVEL)
 endif()
 
 # 独立构建默认全开；作为子项目时默认只构建库目标
-option(MYPROJECT_BUILD_EXAMPLES "build examples" ${PROJECT_IS_TOP_LEVEL})
-option(MYPROJECT_BUILD_TESTS "build tests" ${PROJECT_IS_TOP_LEVEL})
-option(MYPROJECT_BUILD_TOOLS "build tools" ${PROJECT_IS_TOP_LEVEL})
-option(MYPROJECT_WERROR "treat warnings in this project as errors" ${PROJECT_IS_TOP_LEVEL})
-option(MYPROJECT_INSTALL "install library and CMake package" ${PROJECT_IS_TOP_LEVEL})
+option(CEXPR_BUILD_EXAMPLES "build examples" ${PROJECT_IS_TOP_LEVEL})
+option(CEXPR_BUILD_TESTS "build tests" ${PROJECT_IS_TOP_LEVEL})
+option(CEXPR_WERROR "treat warnings in this project as errors" ${PROJECT_IS_TOP_LEVEL})
+option(CEXPR_INSTALL "install library and CMake package" ${PROJECT_IS_TOP_LEVEL})
 
 # 安装布局变量（CMAKE_INSTALL_LIBDIR 等）必须在第一次使用 ${CMAKE_INSTALL_*} 之前 include：
 # 变量在命令执行时展开，否则 $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}> 只在某个依赖
 # 恰好先 include 它时才非空，依赖一变导出目标就静默丢掉 include 目录
 include(GNUInstallDirs)
 
-include(cmake/myprojectOptions.cmake)
+include(cmake/cexprOptions.cmake)
 
 # Automatically discover new source and header files on reconfiguration.
 # The extensions are the ones a C++ library realistically adds; an unusual one
 # (.m, .mm, .ixx, ...) is a deliberate change of project policy, not a glob gap.
-file(GLOB_RECURSE MYPROJECT_SOURCES CONFIGURE_DEPENDS
+file(GLOB_RECURSE CEXPR_SOURCES CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/src/*.c"
     "${PROJECT_SOURCE_DIR}/src/*.cc"
     "${PROJECT_SOURCE_DIR}/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/*.cxx"
     "${PROJECT_SOURCE_DIR}/src/*.c++"
 )
-file(GLOB_RECURSE MYPROJECT_HEADERS CONFIGURE_DEPENDS
+file(GLOB_RECURSE CEXPR_HEADERS CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/include/*.h"
     "${PROJECT_SOURCE_DIR}/include/*.hpp"
     "${PROJECT_SOURCE_DIR}/include/*.hxx"
@@ -82,7 +80,7 @@ file(GLOB_RECURSE MYPROJECT_HEADERS CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/include/*.ipp"
     "${PROJECT_SOURCE_DIR}/include/*.tpp"
 )
-file(GLOB_RECURSE MYPROJECT_PRIVATE_HEADERS CONFIGURE_DEPENDS
+file(GLOB_RECURSE CEXPR_PRIVATE_HEADERS CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/src/*.h"
     "${PROJECT_SOURCE_DIR}/src/*.hpp"
     "${PROJECT_SOURCE_DIR}/src/*.hxx"
@@ -91,45 +89,44 @@ file(GLOB_RECURSE MYPROJECT_PRIVATE_HEADERS CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/src/*.tpp"
 )
 
-add_library(myproject ${MYPROJECT_SOURCES} ${MYPROJECT_HEADERS} ${MYPROJECT_PRIVATE_HEADERS})
-add_library(myproject::myproject ALIAS myproject)
+add_library(cexpr ${CEXPR_SOURCES} ${CEXPR_HEADERS} ${CEXPR_PRIVATE_HEADERS})
+add_library(cexpr::cexpr ALIAS cexpr)
 
-include(cmake/Dependencies.cmake)
 
-target_include_directories(myproject PUBLIC
+target_include_directories(cexpr PUBLIC
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE
     "${PROJECT_SOURCE_DIR}/src"
 )
-target_link_libraries(myproject PRIVATE
-    $<BUILD_INTERFACE:myproject_options>
+target_link_libraries(cexpr PRIVATE
+    $<BUILD_INTERFACE:cexpr_options>
 )
 
-# C++20 是 myproject 向使用方发布的唯一要求
-target_compile_features(myproject PUBLIC cxx_std_20)
+# C++20 是 cexpr 向使用方发布的唯一要求
+target_compile_features(cexpr PUBLIC cxx_std_20)
 
 # VERSION/SOVERSION apply to shared libraries only. Before 1.0, the minor
 # version is the ABI boundary; using just SOVERSION=0 would be incorrect.
 # 可见性属性让共享库默认隐藏符号：ELF/Mach-O 的默认是全部导出（连内部实现一起进动态符号表），
-# 因此公开接口上的每个类型/函数都必须带 MYPROJECT_API（见 include/myproject/export.hpp）
-set_target_properties(myproject PROPERTIES
+# 因此公开接口上的每个类型/函数都必须带 CEXPR_API（见 include/cexpr/export.hpp）
+set_target_properties(cexpr PROPERTIES
     POSITION_INDEPENDENT_CODE ON
     CXX_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN ON
     DEBUG_POSTFIX "d"
-    VERSION ${MYPROJECT_VERSION}
-    SOVERSION ${MYPROJECT_ABI_VERSION}
+    VERSION ${CEXPR_VERSION}
+    SOVERSION ${CEXPR_ABI_VERSION}
 )
 
 if(BUILD_SHARED_LIBS)
-    target_compile_definitions(myproject
-        PRIVATE MYPROJECT_EXPORTS
-        PUBLIC MYPROJECT_SHARED
+    target_compile_definitions(cexpr
+        PRIVATE CEXPR_EXPORTS
+        PUBLIC CEXPR_SHARED
     )
 endif()
 
-function(myproject_stage_runtime target)
+function(cexpr_stage_runtime target)
     add_custom_command(TARGET ${target} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E
             $<IF:$<BOOL:$<TARGET_RUNTIME_DLLS:${target}>>,copy_if_different,true>
@@ -138,22 +135,18 @@ function(myproject_stage_runtime target)
     )
 endfunction()
 
-if(MYPROJECT_INSTALL)
+if(CEXPR_INSTALL)
     include(cmake/Install.cmake)
 endif()
 
-if(MYPROJECT_BUILD_EXAMPLES)
+if(CEXPR_BUILD_EXAMPLES)
     add_subdirectory(examples)
 endif()
 
-if(MYPROJECT_BUILD_TESTS)
+if(CEXPR_BUILD_TESTS)
     # 只有顶层项目负责开启 CTest；作为子项目时由父项目决定
     if(PROJECT_IS_TOP_LEVEL)
         enable_testing()
     endif()
     add_subdirectory(tests)
-endif()
-
-if(MYPROJECT_BUILD_TOOLS)
-    add_subdirectory(tools)
 endif()

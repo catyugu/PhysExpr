@@ -1,10 +1,10 @@
 # 示例可执行：只依赖库的公开接口
-add_executable(myproject_example main.cpp)
+add_executable(cexpr_example main.cpp)
 
-target_link_libraries(myproject_example
+target_link_libraries(cexpr_example
     PRIVATE
-    myproject::myproject
-    myproject_options
+    cexpr::cexpr
+    cexpr_options
 )
 
-myproject_stage_runtime(myproject_example)
+cexpr_stage_runtime(cexpr_example)
