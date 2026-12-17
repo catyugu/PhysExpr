@@ -1,7 +1,7 @@
 #include "lexer.hpp"
 #include <utility>
 
-namespace cexpr::detail {
+namespace physexpr::detail {
     namespace {
         int precedence(std::string_view op)
         {
@@ -153,7 +153,7 @@ namespace cexpr::detail {
         };
     }
 }
-namespace cexpr {
+namespace physexpr {
     ParseResult parse(std::string_view source, Input input)
     {
         try {

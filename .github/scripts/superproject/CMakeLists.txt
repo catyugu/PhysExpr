@@ -11,13 +11,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # unless testing is already enabled in the tree.
 enable_testing()
 
-add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../.." cexpr-build)
+add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../.." physexpr-build)
 
 add_executable(superapp src/main.cpp)
-target_link_libraries(superapp PRIVATE cexpr::cexpr)
+target_link_libraries(superapp PRIVATE physexpr::physexpr)
 
 # The library does not deploy its runtime, so a parent that wants a runnable
 # build-tree executable asks for it (see the README).
-cexpr_stage_runtime(superapp)
+physexpr_stage_runtime(superapp)
 
 add_test(NAME superproject.smoke COMMAND superapp)

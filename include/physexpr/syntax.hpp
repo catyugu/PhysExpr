@@ -1,13 +1,13 @@
 #pragma once
 
-#include <cexpr/export.hpp>
+#include <physexpr/export.hpp>
 #include <cstddef>
 #include <string>
 #include <string_view>
 #include <variant>
 #include <vector>
 
-namespace cexpr {
+namespace physexpr {
 
     struct Span {
         std::size_t begin, end;
@@ -57,5 +57,5 @@ namespace cexpr {
         List };
     using ParseResult = std::variant<Tree, Diagnostic>;
 
-    CEXPR_API ParseResult parse(std::string_view source, Input input = Input::Expression);
+    PHYSEXPR_API ParseResult parse(std::string_view source, Input input = Input::Expression);
 }

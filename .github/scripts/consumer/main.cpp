@@ -1,6 +1,6 @@
-#include <cexpr/syntax.hpp>
+#include <physexpr/syntax.hpp>
 
 int main()
 {
-    return std::holds_alternative<cexpr::Tree>(cexpr::parse("2[mm]+L")) ? 0 : 1;
+    return std::holds_alternative<physexpr::Tree>(physexpr::parse("2[mm]+L")) ? 0 : 1;
 }

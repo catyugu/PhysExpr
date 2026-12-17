@@ -1,7 +1,7 @@
 #pragma once
-#include <cexpr/syntax.hpp>
+#include <physexpr/syntax.hpp>
 
-namespace cexpr::detail {
+namespace physexpr::detail {
     enum class Tag { End,
         Number,
         Name,

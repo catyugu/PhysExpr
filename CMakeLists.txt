@@ -2,27 +2,27 @@ cmake_minimum_required(VERSION 3.22)
 
 # 同一份源码经两条路径被引入时（两个子项目各自 add_subdirectory 本仓库），目标会被重复定义；
 # 已在构建树里就退出，让后一处复用已有目标。
-if(TARGET cexpr::cexpr)
+if(TARGET physexpr::physexpr)
     return()
 endif()
 
-project(CExpr LANGUAGES CXX)
+project(PhysExpr LANGUAGES CXX)
 
 # 版本放在项目作用域变量里，不用 project(VERSION)：后者会把 CMAKE_PROJECT_VERSION{,_MAJOR,_MINOR,_PATCH,_TWEAK}
 # 写进 cache，父项目若自己不声明版本，就会在自己的作用域里读到本库的版本
-set(CEXPR_VERSION_MAJOR 0)
-set(CEXPR_VERSION_MINOR 1)
-set(CEXPR_VERSION_PATCH 0)
-set(CEXPR_VERSION "${CEXPR_VERSION_MAJOR}.${CEXPR_VERSION_MINOR}.${CEXPR_VERSION_PATCH}")
+set(PHYSEXPR_VERSION_MAJOR 0)
+set(PHYSEXPR_VERSION_MINOR 1)
+set(PHYSEXPR_VERSION_PATCH 0)
+set(PHYSEXPR_VERSION "${PHYSEXPR_VERSION_MAJOR}.${PHYSEXPR_VERSION_MINOR}.${PHYSEXPR_VERSION_PATCH}")
 
 # Pre-1.0 minor releases may break ABI; after 1.0 the major is the ABI boundary.
 # Keep the ELF/Mach-O SONAME and find_package version policy consistent.
-if(CEXPR_VERSION_MAJOR EQUAL 0)
-    set(CEXPR_ABI_VERSION "${CEXPR_VERSION_MAJOR}.${CEXPR_VERSION_MINOR}")
-    set(CEXPR_VERSION_COMPATIBILITY SameMinorVersion)
+if(PHYSEXPR_VERSION_MAJOR EQUAL 0)
+    set(PHYSEXPR_ABI_VERSION "${PHYSEXPR_VERSION_MAJOR}.${PHYSEXPR_VERSION_MINOR}")
+    set(PHYSEXPR_VERSION_COMPATIBILITY SameMinorVersion)
 else()
-    set(CEXPR_ABI_VERSION "${CEXPR_VERSION_MAJOR}")
-    set(CEXPR_VERSION_COMPATIBILITY SameMajorVersion)
+    set(PHYSEXPR_ABI_VERSION "${PHYSEXPR_VERSION_MAJOR}")
+    set(PHYSEXPR_VERSION_COMPATIBILITY SameMajorVersion)
 endif()
 
 # An intentionally explicit C++20 baseline for this project template.
@@ -50,29 +50,29 @@ if(PROJECT_IS_TOP_LEVEL)
 endif()
 
 # 独立构建默认全开；作为子项目时默认只构建库目标
-option(CEXPR_BUILD_EXAMPLES "build examples" ${PROJECT_IS_TOP_LEVEL})
-option(CEXPR_BUILD_TESTS "build tests" ${PROJECT_IS_TOP_LEVEL})
-option(CEXPR_WERROR "treat warnings in this project as errors" ${PROJECT_IS_TOP_LEVEL})
-option(CEXPR_INSTALL "install library and CMake package" ${PROJECT_IS_TOP_LEVEL})
+option(PHYSEXPR_BUILD_EXAMPLES "build examples" ${PROJECT_IS_TOP_LEVEL})
+option(PHYSEXPR_BUILD_TESTS "build tests" ${PROJECT_IS_TOP_LEVEL})
+option(PHYSEXPR_WERROR "treat warnings in this project as errors" ${PROJECT_IS_TOP_LEVEL})
+option(PHYSEXPR_INSTALL "install library and CMake package" ${PROJECT_IS_TOP_LEVEL})
 
 # 安装布局变量（CMAKE_INSTALL_LIBDIR 等）必须在第一次使用 ${CMAKE_INSTALL_*} 之前 include：
 # 变量在命令执行时展开，否则 $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}> 只在某个依赖
 # 恰好先 include 它时才非空，依赖一变导出目标就静默丢掉 include 目录
 include(GNUInstallDirs)
 
-include(cmake/cexprOptions.cmake)
+include(cmake/physexprOptions.cmake)
 
 # Automatically discover new source and header files on reconfiguration.
 # The extensions are the ones a C++ library realistically adds; an unusual one
 # (.m, .mm, .ixx, ...) is a deliberate change of project policy, not a glob gap.
-file(GLOB_RECURSE CEXPR_SOURCES CONFIGURE_DEPENDS
+file(GLOB_RECURSE PHYSEXPR_SOURCES CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/src/*.c"
     "${PROJECT_SOURCE_DIR}/src/*.cc"
     "${PROJECT_SOURCE_DIR}/src/*.cpp"
     "${PROJECT_SOURCE_DIR}/src/*.cxx"
     "${PROJECT_SOURCE_DIR}/src/*.c++"
 )
-file(GLOB_RECURSE CEXPR_HEADERS CONFIGURE_DEPENDS
+file(GLOB_RECURSE PHYSEXPR_HEADERS CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/include/*.h"
     "${PROJECT_SOURCE_DIR}/include/*.hpp"
     "${PROJECT_SOURCE_DIR}/include/*.hxx"
@@ -80,7 +80,7 @@ file(GLOB_RECURSE CEXPR_HEADERS CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/include/*.ipp"
     "${PROJECT_SOURCE_DIR}/include/*.tpp"
 )
-file(GLOB_RECURSE CEXPR_PRIVATE_HEADERS CONFIGURE_DEPENDS
+file(GLOB_RECURSE PHYSEXPR_PRIVATE_HEADERS CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/src/*.h"
     "${PROJECT_SOURCE_DIR}/src/*.hpp"
     "${PROJECT_SOURCE_DIR}/src/*.hxx"
@@ -89,44 +89,44 @@ file(GLOB_RECURSE CEXPR_PRIVATE_HEADERS CONFIGURE_DEPENDS
     "${PROJECT_SOURCE_DIR}/src/*.tpp"
 )
 
-add_library(cexpr ${CEXPR_SOURCES} ${CEXPR_HEADERS} ${CEXPR_PRIVATE_HEADERS})
-add_library(cexpr::cexpr ALIAS cexpr)
+add_library(physexpr ${PHYSEXPR_SOURCES} ${PHYSEXPR_HEADERS} ${PHYSEXPR_PRIVATE_HEADERS})
+add_library(physexpr::physexpr ALIAS physexpr)
 
 
-target_include_directories(cexpr PUBLIC
+target_include_directories(physexpr PUBLIC
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE
     "${PROJECT_SOURCE_DIR}/src"
 )
-target_link_libraries(cexpr PRIVATE
-    $<BUILD_INTERFACE:cexpr_options>
+target_link_libraries(physexpr PRIVATE
+    $<BUILD_INTERFACE:physexpr_options>
 )
 
-# C++20 是 cexpr 向使用方发布的唯一要求
-target_compile_features(cexpr PUBLIC cxx_std_20)
+# C++20 是 physexpr 向使用方发布的唯一要求
+target_compile_features(physexpr PUBLIC cxx_std_20)
 
 # VERSION/SOVERSION apply to shared libraries only. Before 1.0, the minor
 # version is the ABI boundary; using just SOVERSION=0 would be incorrect.
 # 可见性属性让共享库默认隐藏符号：ELF/Mach-O 的默认是全部导出（连内部实现一起进动态符号表），
-# 因此公开接口上的每个类型/函数都必须带 CEXPR_API（见 include/cexpr/export.hpp）
-set_target_properties(cexpr PROPERTIES
+# 因此公开接口上的每个类型/函数都必须带 PHYSEXPR_API（见 include/physexpr/export.hpp）
+set_target_properties(physexpr PROPERTIES
     POSITION_INDEPENDENT_CODE ON
     CXX_VISIBILITY_PRESET hidden
     VISIBILITY_INLINES_HIDDEN ON
     DEBUG_POSTFIX "d"
-    VERSION ${CEXPR_VERSION}
-    SOVERSION ${CEXPR_ABI_VERSION}
+    VERSION ${PHYSEXPR_VERSION}
+    SOVERSION ${PHYSEXPR_ABI_VERSION}
 )
 
 if(BUILD_SHARED_LIBS)
-    target_compile_definitions(cexpr
-        PRIVATE CEXPR_EXPORTS
-        PUBLIC CEXPR_SHARED
+    target_compile_definitions(physexpr
+        PRIVATE PHYSEXPR_EXPORTS
+        PUBLIC PHYSEXPR_SHARED
     )
 endif()
 
-function(cexpr_stage_runtime target)
+function(physexpr_stage_runtime target)
     add_custom_command(TARGET ${target} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E
             $<IF:$<BOOL:$<TARGET_RUNTIME_DLLS:${target}>>,copy_if_different,true>
@@ -135,15 +135,15 @@ function(cexpr_stage_runtime target)
     )
 endfunction()
 
-if(CEXPR_INSTALL)
+if(PHYSEXPR_INSTALL)
     include(cmake/Install.cmake)
 endif()
 
-if(CEXPR_BUILD_EXAMPLES)
+if(PHYSEXPR_BUILD_EXAMPLES)
     add_subdirectory(examples)
 endif()
 
-if(CEXPR_BUILD_TESTS)
+if(PHYSEXPR_BUILD_TESTS)
     # 只有顶层项目负责开启 CTest；作为子项目时由父项目决定
     if(PROJECT_IS_TOP_LEVEL)
         enable_testing()

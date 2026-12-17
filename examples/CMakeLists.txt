@@ -1,10 +1,10 @@
 # 示例可执行：只依赖库的公开接口
-add_executable(cexpr_example main.cpp)
+add_executable(physexpr_example main.cpp)
 
-target_link_libraries(cexpr_example
+target_link_libraries(physexpr_example
     PRIVATE
-    cexpr::cexpr
-    cexpr_options
+    physexpr::physexpr
+    physexpr_options
 )
 
-cexpr_stage_runtime(cexpr_example)
+physexpr_stage_runtime(physexpr_example)

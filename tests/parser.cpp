@@ -1,7 +1,7 @@
-#include <cexpr/syntax.hpp>
+#include <physexpr/syntax.hpp>
 #include <iostream>
 
-using namespace cexpr;
+using namespace physexpr;
 
 std::string render(const Tree& tree, NodeId id)
 {

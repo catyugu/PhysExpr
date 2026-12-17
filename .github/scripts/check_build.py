@@ -46,7 +46,7 @@ def build(args, directory):
 
 
 
-def test(directory, config, prefix="cexpr."):
+def test(directory, config, prefix="physexpr."):
     command = ("ctest", "--test-dir", directory, "-C", config)
     listing = json.loads(run(*command, "--show-only=json-v1", capture=True))
     if not any(entry["name"].startswith(prefix) for entry in listing["tests"]):
@@ -62,8 +62,8 @@ def build_library(args, root):
         directory,
         f"-DBUILD_SHARED_LIBS={'ON' if args.linkage == 'shared' else 'OFF'}",
         f"-DCMAKE_INSTALL_PREFIX={root / 'install'}",
-        "-DCEXPR_BUILD_TESTS=ON",
-        "-DCEXPR_WERROR=ON",
+        "-DPHYSEXPR_BUILD_TESTS=ON",
+        "-DPHYSEXPR_WERROR=ON",
     )
     build(args, directory)
     test(directory, args.config)
@@ -90,8 +90,8 @@ def check_embedded(args, root, warning_flag):
         directory,
         warning_flag,
         f"-DBUILD_SHARED_LIBS={'ON' if args.linkage == 'shared' else 'OFF'}",
-        "-DCEXPR_BUILD_TESTS=ON",
-        "-DCEXPR_WERROR=ON",
+        "-DPHYSEXPR_BUILD_TESTS=ON",
+        "-DPHYSEXPR_WERROR=ON",
     )
     build(args, directory)
     test(directory, args.config)

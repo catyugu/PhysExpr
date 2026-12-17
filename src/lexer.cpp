@@ -1,6 +1,6 @@
 #include "lexer.hpp"
 
-namespace cexpr::detail {
+namespace physexpr::detail {
     namespace {
         bool digit(char c) { return c >= '0' && c <= '9'; }
         bool letter(char c)

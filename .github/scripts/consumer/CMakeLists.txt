@@ -2,13 +2,13 @@ cmake_minimum_required(VERSION 3.22)
 
 # Out-of-tree consumer of the installed package: find_package() only, no
 # add_subdirectory of the library. Driven by .github/scripts/check_build.py.
-project(cexpr_consumer LANGUAGES CXX)
+project(physexpr_consumer LANGUAGES CXX)
 
-find_package(cexpr REQUIRED CONFIG)
+find_package(physexpr REQUIRED CONFIG)
 
 
 add_executable(consumer main.cpp)
-target_link_libraries(consumer PRIVATE cexpr::cexpr)
+target_link_libraries(consumer PRIVATE physexpr::physexpr)
 
 enable_testing()
 add_test(NAME consumer.smoke COMMAND consumer)
@@ -23,5 +23,5 @@ else()
     set(_runtime_path LD_LIBRARY_PATH)
 endif()
 set_tests_properties(consumer.smoke PROPERTIES
-    ENVIRONMENT_MODIFICATION "${_runtime_path}=path_list_prepend:$<TARGET_FILE_DIR:cexpr::cexpr>"
+    ENVIRONMENT_MODIFICATION "${_runtime_path}=path_list_prepend:$<TARGET_FILE_DIR:physexpr::physexpr>"
 )
